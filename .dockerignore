@@ -1,0 +1,14 @@
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/.mypy_cache/
+**/.venv/
+**/venv/
+**/node_modules/
+.git/
+.github/
+frontend/dist/
+backend/vector_db/
+backend/uploads/
+.env
+.env.*

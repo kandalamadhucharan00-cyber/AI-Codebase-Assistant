@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+python-dotenv
+python-multipart
+chromadb
+sentence-transformers
+langchain
+langchain-google-genai
