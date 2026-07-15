@@ -6,3 +6,4 @@ chromadb
 sentence-transformers
 langchain
 langchain-google-genai
+gunicorn
