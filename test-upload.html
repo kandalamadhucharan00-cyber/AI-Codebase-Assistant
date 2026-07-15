@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Upload - AI Codebase Assistant</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .status.info { background: #e3f2fd; color: #1976d2; border-left: 4px solid #1976d2; }
+        .status.success { background: #e8f5e9; color: #2e7d32; border-left: 4px solid #2e7d32; }
+        .status.error { background: #ffebee; color: #c62828; border-left: 4px solid #c62828; }
+        .status.warning { background: #fff3e0; color: #ef6c00; border-left: 4px solid #ef6c00; }
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .upload-area.drag-over {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            display: none;
+        }
+        .result.show {
+            display: block;
+        }
+        .result-label {
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .result-value {
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            word-break: break-all;
+            margin-bottom: 15px;
+        }
+        .links {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+        }
+        .links h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .link-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        .link-btn {
+            background: #f5f5f5;
+            color: #667eea;
+            padding: 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .link-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test Upload & Chat</h1>
+        <p class="subtitle">AI Codebase Assistant - Quick Test Interface</p>
+
+        <div id="statusArea"></div>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📦</div>
+            <h3>Drop ZIP file here or click to browse</h3>
+            <p style="color: #999; margin-top: 10px;">Max 100MB • .zip files only</p>
+            <input type="file" id="fileInput" accept=".zip">
+        </div>
+
+        <button id="uploadBtn" disabled>Upload Project</button>
+
+        <div class="result" id="resultArea">
+            <div class="result-label">Project ID:</div>
+            <div class="result-value" id="projectId"></div>
+            
+            <div class="result-label">Status:</div>
+            <div class="result-value" id="status"></div>
+
+            <button id="scanBtn">Scan Project</button>
+            <button id="indexBtn" style="margin-top: 10px;">Index Project</button>
+            <button id="chatBtn" style="margin-top: 10px;">Test Chat</button>
+        </div>
+
+        <div class="links">
+            <h3>🔗 Quick Links</h3>
+            <div class="link-grid">
+                <a href="http://127.0.0.1:5173" class="link-btn" target="_blank">Frontend</a>
+                <a href="http://127.0.0.1:8000/health" class="link-btn" target="_blank">Health</a>
+                <a href="http://127.0.0.1:8000/docs" class="link-btn" target="_blank">API Docs</a>
+                <a href="TESTING_GUIDE.md" class="link-btn" target="_blank">Test Guide</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000';
+        let selectedFile = null;
+        let currentProjectId = null;
+
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const statusArea = document.getElementById('statusArea');
+        const resultArea = document.getElementById('resultArea');
+
+        // Status message helper
+        function showStatus(message, type = 'info') {
+            statusArea.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+
+        // File selection
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        fileInput.addEventListener('change', (e) => {
+            selectedFile = e.target.files[0];
+            if (selectedFile) {
+                if (!selectedFile.name.endsWith('.zip')) {
+                    showStatus('⚠️ Please select a ZIP file only', 'warning');
+                    selectedFile = null;
+                    return;
+                }
+                uploadBtn.disabled = false;
+                showStatus(`✅ Selected: ${selectedFile.name} (${(selectedFile.size / 1024 / 1024).toFixed(2)} MB)`, 'success');
+            }
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file && file.name.endsWith('.zip')) {
+                selectedFile = file;
+                fileInput.files = e.dataTransfer.files;
+                uploadBtn.disabled = false;
+                showStatus(`✅ Selected: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`, 'success');
+            } else {
+                showStatus('⚠️ Please drop a ZIP file only', 'warning');
+            }
+        });
+
+        // Upload function
+        uploadBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = 'Uploading...';
+            showStatus('📤 Uploading project...', 'info');
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch(`${API_BASE}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentProjectId = data.project_id;
+                    document.getElementById('projectId').textContent = data.project_id;
+                    document.getElementById('status').textContent = data.message;
+                    resultArea.classList.add('show');
+                    showStatus('✅ Upload successful! Project ID: ' + data.project_id, 'success');
+                } else {
+                    showStatus(`❌ Upload failed: ${data.detail || 'Unknown error'}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Network error: ${error.message}. Make sure backend is running at ${API_BASE}`, 'error');
+                console.error('Upload error:', error);
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = 'Upload Project';
+            }
+        });
+
+        // Scan button
+        document.getElementById('scanBtn').addEventListener('click', async () => {
+            if (!currentProjectId) return;
+            
+            showStatus('🔍 Scanning project...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/scan/${currentProjectId}`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showStatus(`✅ Scan complete! Found ${data.total_files} files (${data.supported_files} supported)`, 'success');
+                } else {
+                    showStatus(`❌ Scan failed: ${data.detail}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Scan error: ${error.message}`, 'error');
+            }
+        });
+
+        // Index button
+        document.getElementById('indexBtn').addEventListener('click', async () => {
+            if (!currentProjectId) return;
+            
+            showStatus('🧠 Indexing project... This may take 30-60 seconds...', 'info');
+            statusArea.innerHTML += '<div class="spinner"></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/index/${currentProjectId}`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showStatus(`✅ Indexing complete! Created ${data.chunks_created} chunks, ${data.embeddings_generated} embeddings`, 'success');
+                } else {
+                    showStatus(`❌ Index failed: ${data.detail}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Index error: ${error.message}`, 'error');
+            }
+        });
+
+        // Chat button
+        document.getElementById('chatBtn').addEventListener('click', async () => {
+            if (!currentProjectId) return;
+            
+            const question = prompt('Ask a question about your code:', 'What does the main function do?');
+            if (!question) return;
+            
+            showStatus('💬 Getting AI response...', 'info');
+            statusArea.innerHTML += '<div class="spinner"></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        project_id: currentProjectId,
+                        question: question
+                    })
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showStatus(`✅ AI Response:\\n\\n${data.answer}\\n\\nSources: ${data.sources.length} files`, 'success');
+                } else {
+                    showStatus(`❌ Chat failed: ${data.detail}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Chat error: ${error.message}`, 'error');
+            }
+        });
+
+        // Check backend on load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                showStatus(`✅ Backend is running: ${data.project} v${data.version}`, 'success');
+            } catch (error) {
+                showStatus(`❌ Cannot connect to backend at ${API_BASE}. Please start the backend server.`, 'error');
+            }
+        });
+    </script>
+</body>
+</html>
