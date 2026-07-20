@@ -1,0 +1,29 @@
+services:
+  # Backend API Service
+  - type: web
+    name: ai-codebase-assistant-backend
+    env: python
+    region: oregon
+    buildCommand: cd backend && pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    plan: free
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ENV
+        value: production
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: PORT
+        value: 10000
+
+  # Frontend Service (Optional - if deploying frontend separately)
+  # - type: web
+  #   name: ai-codebase-assistant-frontend
+  #   env: node
+  #   region: oregon
+  #   buildCommand: cd frontend && npm install && npm run build
+  #   startCommand: cd frontend && npm run preview -- --host 0.0.0.0 --port $PORT
+  #   plan: free
